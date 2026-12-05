@@ -1,0 +1,9 @@
+{
+    "path":  "C:\\Users\\Administrator\\.gemini\\antigravity\\scratch\\lazeyka-extension\\native-host\\lazeyka_bridge.cmd",
+    "description":  "LAZEYKA Chrome Extension Native VPN Core Bridge (xray / sing-box)",
+    "name":  "com.lazeyka.bridge",
+    "allowed_origins":  [
+                            "chrome-extension://enccdepkeemgbfeadahipbonajmmlicj/"
+                        ],
+    "type":  "stdio"
+}
