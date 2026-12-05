@@ -119,7 +119,7 @@ LAZEYKA — удобный менеджер прокси и правил мар�
 ## Privacy Policy
 
 **Privacy Policy URL** [REQUIRED]
-`https://<your-username>.github.io/<your-repo>/privacy.html` (готовый файл уже лежит в `store-assets/privacy.html` — загрузите его на GitHub Pages / Netlify / свой домен и вставьте ссылку перед отправкой).
+`https://tqlahfmeow-alt.github.io/lazeyka-extension/privacy.html`
 
 ---
 
@@ -132,7 +132,8 @@ LAZEYKA — удобный менеджер прокси и правил мар�
 
 **Publisher Name** [REQUIRED] — укажите ваше имя или бренд разработчика в Chrome Developer Dashboard.
 **Contact Email** [REQUIRED] — укажите ваш рабочий email в настройках аккаунта разработчика.
-**Support URL / Email** [RECOMMENDED] — ссылка на GitHub Issues / Telegram / сайт поддержки.
+**Support URL / Email** [RECOMMENDED] — `https://github.com/tqlahfmeow-alt/lazeyka-extension/issues`
+**Homepage URL** [RECOMMENDED] — `https://github.com/tqlahfmeow-alt/lazeyka-extension`
 
 ---
 
