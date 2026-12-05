@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAZEYKA v2.0.0 — Панель управления</title>
+  <link rel="stylesheet" href="styles/liquid-glass.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="app-layout">
+    <!-- Левая боковая панель -->
+    <aside class="sidebar glass">
+      <div class="sidebar-brand">
+        <img src="icons/icon-48.png" alt="LAZEYKA" class="sidebar-logo" />
+        <div>
+          <div class="sidebar-title">LAZEYKA</div>
+          <div class="sidebar-ver">v2.1.0 · Liquid Glass</div>
+        </div>
+      </div>
+
+      <div class="online-pill" id="sidebarStatusPill">
+        <span class="dot"></span>
+        <span id="sidebarStatusText">Отключено</span>
+      </div>
+
+      <nav class="nav-list" aria-label="Основная навигация">
+        <button class="nav-item active" data-view="home">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Главная</span>
+        </button>
+        <button class="nav-item" data-view="servers">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><circle cx="6" cy="7" r="1"/><circle cx="6" cy="17" r="1"/></svg>
+          <span>Серверы</span>
+        </button>
+        <button class="nav-item" data-view="subscriptions">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Подписки</span>
+        </button>
+        <button class="nav-item" data-view="rules">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Правила</span>
+        </button>
+      </nav>
+
+      <div class="nav-bottom">
+        <button class="nav-item" data-view="logs">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Журнал</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Настройки</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Основная область -->
+    <main class="main-area">
+      <!-- Верхняя панель -->
+      <header class="topbar">
+        <h1 class="view-title" id="viewTitle">Главная</h1>
+        <div class="topbar-actions">
+          <button id="btnTopCheck" class="btn-glass">↻ Проверить сайты</button>
+          <button id="btnTopRestart" class="btn-glass">⚡ Переподключить</button>
+        </div>
+      </header>
+
+      <div id="dashErrorBanner" class="error-banner" hidden>
+        <span id="dashErrorText"></span>
+        <button type="button" id="dashBtnReloadExt" class="btn-glass btn-xs" hidden>↻ Перезагрузить</button>
+        <button type="button" id="dashErrorClose" class="error-close" title="Скрыть">×</button>
+      </div>
+
+      <!-- VIEW: Главная -->
+      <section class="view active" id="view-home">
+        <div class="hero-panel glass-strong">
+          <div class="hero-left">
+            <div class="ring-box">
+              <svg class="ring-svg" viewBox="0 0 120 120">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="ring-center">
+                <span class="ring-num" id="ringCount">1</span>
+                <span class="ring-sub">из 3</span>
+              </div>
+            </div>
+            <div class="hero-copy">
+              <h2 id="homeHeroTitle">LAZEYKA отключена</h2>
+              <p id="homeHeroDesc">Выберите узел и включите туннель для обхода блокировок</p>
+              <div class="hero-chips">
+                <span class="badge" id="chipUptime">⏱ 00:00</span>
+                <span class="badge badge-accent" id="chipMode">🌐 Обход РФ</span>
+                <span class="badge" id="chipSites">🩺 Не проверялись</span>
+                <span class="badge" id="chipIp" hidden>IP: —</span>
+              </div>
+            </div>
+          </div>
+          <button id="btnHomePower" class="btn-accent btn-power-lg">Включить LAZEYKA</button>
+        </div>
+
+        <!-- 3 карточки модулей (как в макете LAZEYKA) -->
+        <div class="modules-grid">
+          <article class="module-card glass">
+            <div class="module-head">
+              <span class="module-title">🛡️ LAZEYKA Proxy</span>
+              <span class="badge" id="modProxyBadge">Выкл</span>
+            </div>
+            <div class="module-status" id="modProxyStatus">Отключено</div>
+            <p class="module-desc">Системный PAC-движок Chrome без вмешательства в локальные порты.</p>
+            <div class="module-tags">
+              <span class="badge">MV3 PAC</span>
+              <span class="badge" id="modWebrtcTag">WebRTC: Защита</span>
+            </div>
+          </article>
+
+          <article class="module-card glass">
+            <div class="module-head">
+              <span class="module-title">🧭 Маршрутизация</span>
+              <span class="badge badge-ok">Активна</span>
+            </div>
+            <div class="module-status" id="modRouteStatus">Обход РФ</div>
+            <p class="module-desc">Российские и локальные ресурсы идут напрямую, зарубежные — через туннель.</p>
+            <div class="module-tags">
+              <span class="badge" id="modRulesCount">19 прямых доменов</span>
+            </div>
+          </article>
+
+          <article class="module-card glass">
+            <div class="module-head">
+              <span class="module-title">🌍 Активный узел</span>
+              <button class="link-mini" data-jump="servers">Сменить →</button>
+            </div>
+            <div class="module-status" id="modNodeName">Не выбран</div>
+            <p class="module-desc" id="modNodeEndpoint">—</p>
+            <div class="module-tags">
+              <span class="badge badge-accent" id="modNodeProto">—</span>
+              <span class="badge" id="modNodeTotal">Серверов: 0</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Карточка "Что открывается" -->
+        <div class="sites-panel glass">
+          <div class="sites-header">
+            <div>
+              <h3>Что открывается</h3>
+              <span class="muted" id="lastCheckTime">Нажмите «Проверить» для теста доступности</span>
+            </div>
+            <button id="btnCheckAllSites" class="btn-glass">↻ Проверить</button>
+          </div>
+          <div class="sites-cards" id="homeSitesGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: Серверы (в стиле ryNet: сетка + инспектор) -->
+      <section class="view" id="view-servers">
+        <div class="servers-layout">
+          <div class="servers-list-col glass">
+            <div class="servers-toolbar">
+              <input type="search" id="serverSearch" class="input-glass" placeholder="Поиск: страна, имя или протокол..." />
+              <div class="sort-pills">
+                <button class="sort-pill active" data-sort="default">Как есть</button>
+                <button class="sort-pill" data-sort="ping">Пинг</button>
+                <button class="sort-pill" data-sort="name">А–Я</button>
+              </div>
+              <button id="btnPingServers" class="btn-glass btn-sm" title="Проверить задержку узлов">⚡ Пинг</button>
+              <button id="btnShowAddServer" class="btn-accent btn-sm">+ Добавить</button>
+              <button id="btnResetServers" class="btn-danger btn-sm" title="Сбросить узлы">Сброс</button>
+            </div>
+
+            <!-- Форма добавления сервера / ссылки -->
+            <div class="add-server-drawer glass-strong" id="addServerDrawer" hidden>
+              <div class="drawer-head">
+                <strong>Добавить сервер или ссылку VLESS / Hysteria2 / SOCKS5</strong>
+                <button id="btnCloseDrawer" class="btn-glass btn-xs">✕</button>
+              </div>
+              <div class="drawer-row">
+                <input type="text" id="uriQuickInput" class="input-glass" placeholder="Вставьте socks5://, http://, vless://, hy2://..." />
+                <button id="btnParseUri" class="btn-accent btn-sm">Импорт</button>
+              </div>
+              <div class="drawer-grid">
+                <input type="text" id="srvNameInput" class="input-glass" placeholder="Название (напр. Швеция)" />
+                <select id="srvProtoInput" class="input-glass">
+                  <option value="SOCKS5">SOCKS5</option>
+                  <option value="HTTPS">HTTPS</option>
+                  <option value="PROXY">HTTP</option>
+                  <option value="SOCKS4">SOCKS4</option>
+                </select>
+                <input type="text" id="srvHostInput" class="input-glass" placeholder="Хост (127.0.0.1)" />
+                <input type="number" id="srvPortInput" class="input-glass" placeholder="Порт (10818)" />
+                <input type="text" id="srvUserInput" class="input-glass" placeholder="Логин (необязательно)" />
+                <input type="password" id="srvPassInput" class="input-glass" placeholder="Пароль (необязательно)" />
+              </div>
+              <div class="drawer-row">
+                <button id="btnSaveManualServer" class="btn-glass">Сохранить узел</button>
+                <button id="btnAddDesktopBridge" class="btn-glass" title="Использовать локальный прокси десктопной LAZEYKA">🔌 Мост LAZEYKA (:20808)</button>
+              </div>
+            </div>
+
+            <div class="servers-grid" id="serversGrid"></div>
+          </div>
+
+          <!-- Правый инспектор сервера -->
+          <aside class="server-inspector glass-strong" id="serverInspector">
+            <div class="insp-head">
+              <span class="insp-flag" id="inspFlag">⚡</span>
+              <div>
+                <h3 id="inspName">Выберите узел</h3>
+                <span class="badge badge-accent" id="inspProto">SOCKS5</span>
+              </div>
+            </div>
+            <div class="insp-ping">
+              <span class="ping-val" id="inspPing">—</span>
+              <span class="ping-unit">мс</span>
+            </div>
+            <div class="insp-fields">
+              <div class="insp-row"><span>Адрес</span><strong id="inspAddr">127.0.0.1:10808</strong></div>
+              <div class="insp-row"><span>Режим</span><strong id="inspMode">Обход РФ</strong></div>
+              <div class="insp-row"><span>Заметка</span><strong id="inspNote">—</strong></div>
+            </div>
+            <div class="insp-actions">
+              <button id="btnInspConnect" class="btn-accent">Подключиться</button>
+              <button id="btnInspDelete" class="btn-danger">Удалить узел</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW: Подписки -->
+      <section class="view" id="view-subscriptions">
+        <div class="glass panel-pad">
+          <h3>Импорт подписки или конфига</h3>
+          <p class="muted">Вставьте `https://...`, Base64-строку или загрузите файл (`.conf`, `.json`, `.yaml`, `.txt`).</p>
+          <div class="sub-form">
+            <input type="text" id="subUrlInput" class="input-glass" placeholder="https://... или ссылка подписки" />
+            <button id="btnImportSub" class="btn-accent">Загрузить подписку</button>
+            <input type="file" id="subFileInput" accept=".conf,.json,.yaml,.yml,.txt,.sub,.list" hidden />
+            <button type="button" id="btnImportSubFile" class="btn-glass">📁 Из файла</button>
+          </div>
+          <div id="subFeedback" class="muted" hidden></div>
+          <div class="sub-list" id="subList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: Правила маршрутизации -->
+      <section class="view" id="view-rules">
+        <div class="glass panel-pad rules-container">
+          <h3>Режим маршрутизации</h3>
+          <div class="segmented-bar" id="rulesModeBar">
+            <button class="seg-btn" data-mode="bypass_ru">Умный (Обход РФ)</button>
+            <button class="seg-btn" data-mode="selective">Только список</button>
+            <button class="seg-btn" data-mode="global">Весь трафик</button>
+          </div>
+
+          <div class="rules-columns">
+            <div class="glass panel-pad-sm">
+              <h4>Сайты мимо VPN (Direct / РФ)</h4>
+              <div class="domain-add-row">
+                <input type="text" id="bypassDomainInput" class="input-glass" placeholder="например: kinopoisk.ru" />
+                <button id="btnAddBypass" class="btn-glass">+</button>
+              </div>
+              <div class="chips-wrap" id="bypassChips"></div>
+            </div>
+
+            <div class="glass panel-pad-sm">
+              <h4>Сайты через VPN (Proxy)</h4>
+              <div class="domain-add-row">
+                <input type="text" id="proxyDomainInput" class="input-glass" placeholder="например: youtube.com" />
+                <button id="btnAddProxy" class="btn-glass">+</button>
+              </div>
+              <div class="chips-wrap" id="proxyChips"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Настройки -->
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <div class="glass panel-pad">
+            <h3>Сеть и приватность</h3>
+            <div class="setting-item">
+              <div>
+                <strong>Локальное VPN-ядро</strong>
+                <p class="muted" id="dashBridgeStatus">Проверка моста xray / sing-box...</p>
+              </div>
+              <span class="badge" id="dashBridgeBadge">...</span>
+            </div>
+            <div class="setting-item">
+              <div>
+                <strong>Kill-Switch (блокировать без прокси)</strong>
+                <p class="muted">Запрещает тихий слив трафика напрямую при сбое прокси</p>
+              </div>
+              <button class="switch" id="swKillSwitch" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="setting-item">
+              <div>
+                <strong>Защита от утечки WebRTC</strong>
+                <p class="muted">Скрывает реальный локальный/внешний IP в WebRTC-звонках</p>
+              </div>
+              <button class="switch" id="swWebrtc" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="setting-item">
+              <div>
+                <strong>DNS-over-HTTPS профиль</strong>
+                <p class="muted">Рекомендуемый резолвер для обхода DNS-подмены</p>
+              </div>
+              <select id="dnsSelect" class="input-glass select-compact">
+                <option value="cloudflare">Cloudflare 1.1.1.1</option>
+                <option value="adguard">AdGuard DNS</option>
+                <option value="google">Google 8.8.8.8</option>
+                <option value="quad9">Quad9</option>
+                <option value="system">Системный</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="glass panel-pad">
+            <h3>Оформление</h3>
+            <div class="setting-item">
+              <div>
+                <strong>Акцентный цвет</strong>
+                <p class="muted">Подсветка интерфейса и элементов управления</p>
+              </div>
+              <div class="accent-dots" id="accentDots">
+                <button class="accent-dot" data-accent="emerald" style="background: #34d399" title="Emerald"></button>
+                <button class="accent-dot" data-accent="cyan" style="background: #38bdf8" title="Cyan"></button>
+                <button class="accent-dot" data-accent="violet" style="background: #a78bfa" title="Violet"></button>
+                <button class="accent-dot" data-accent="amber" style="background: #fbbf24" title="Amber"></button>
+                <button class="accent-dot" data-accent="rose" style="background: #fb7185" title="Rose"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Журнал -->
+      <section class="view" id="view-logs">
+        <div class="glass panel-pad">
+          <div class="sites-header">
+            <h3>Журнал событий</h3>
+            <button id="btnClearLogs" class="btn-danger">Очистить</button>
+          </div>
+          <div class="logs-list" id="logsList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

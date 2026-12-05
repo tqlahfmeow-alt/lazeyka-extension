@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAZEYKA</title>
+  <link rel="stylesheet" href="styles/liquid-glass.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <!-- Компактный режим (420x590) -->
+  <div class="compact-view" id="compactView">
+    <header class="popup-header glass">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="LAZEYKA" class="brand-icon" />
+        <div>
+          <div class="brand-name">LAZEYKA <span class="brand-ver">v2.1</span></div>
+          <div class="brand-sub" id="statusSub">Готов к подключению</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnSidePanel" class="icon-btn" title="Открыть в боковой панели" aria-label="Боковая панель">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+        <button id="btnExpand" class="icon-btn" title="Развернуть в полное окно" aria-label="Развернуть окно" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="popErrorBanner" class="error-banner" hidden>
+      <span id="popErrorText"></span>
+      <button type="button" id="popBtnReloadExt" class="btn-glass btn-xs" hidden>↻ Перезагрузить</button>
+      <button type="button" id="popErrorClose" class="error-close" title="Скрыть">×</button>
+    </div>
+
+    <section class="hero-card glass-strong">
+      <div class="orb-wrap">
+        <button id="btnPower" class="power-orb" aria-label="Включить или отключить VPN">
+          <span class="orb-ring"></span>
+          <span class="orb-core">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 2v10"/>
+              <path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="hero-status">
+        <h1 id="statusTitle">Отключено</h1>
+        <p id="uptimeLabel" class="muted" hidden></p>
+      </div>
+
+      <div class="mode-pills" role="tablist" aria-label="Режим маршрутизации">
+        <button class="mode-pill" data-mode="bypass_ru">Обход РФ</button>
+        <button class="mode-pill" data-mode="selective">Только список</button>
+        <button class="mode-pill" data-mode="global">Весь трафик</button>
+      </div>
+    </section>
+
+    <section class="server-card glass">
+      <div class="section-row">
+        <span class="section-label">Активный узел</span>
+        <button id="btnManageServers" class="link-btn">Все серверы →</button>
+      </div>
+      <select id="serverSelect" class="server-select" aria-label="Выбор сервера"></select>
+      <div class="server-meta">
+        <span class="badge badge-accent" id="protoBadge">—</span>
+        <span class="badge" id="endpointBadge">Добавьте сервер</span>
+        <span class="badge" id="latencyBadge">— мс</span>
+        <span class="badge" id="ipBadge" hidden>IP: —</span>
+      </div>
+    </section>
+
+    <section class="sites-card glass">
+      <div class="section-row">
+        <span class="section-label">Что открывается</span>
+        <button id="btnCheckSites" class="btn-glass btn-xs">
+          <span>↻</span> Проверить
+        </button>
+      </div>
+      <div class="sites-grid" id="sitesGrid"></div>
+    </section>
+  </div>
+
+  <!-- Единое расширенное окно настроек (800x590) -->
+  <div class="full-view" id="fullView" aria-hidden="true">
+    <aside class="fv-sidebar glass">
+      <div class="fv-brand">
+        <img src="icons/icon-48.png" alt="LAZEYKA" class="brand-icon" />
+        <div>
+          <div class="brand-name">LAZEYKA</div>
+          <div class="brand-sub">v2.1 · Core</div>
+        </div>
+      </div>
+
+      <div class="online-pill" id="fvStatusPill">
+        <span class="dot"></span>
+        <span id="fvStatusText">Отключено</span>
+      </div>
+
+      <nav class="fv-nav">
+        <button class="fv-nav-item active" data-tab="home">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Главная</span>
+        </button>
+        <button class="fv-nav-item" data-tab="servers">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/></svg>
+          <span>Серверы</span>
+        </button>
+        <button class="fv-nav-item" data-tab="subs">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Подписки</span>
+        </button>
+        <button class="fv-nav-item" data-tab="rules">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Правила</span>
+        </button>
+      </nav>
+
+      <div class="fv-nav-bottom">
+        <button class="fv-nav-item" data-tab="logs">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Журнал</span>
+        </button>
+        <button class="fv-nav-item" data-tab="settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Настройки</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="fv-main">
+      <header class="fv-topbar">
+        <h2 id="fvTitle">Главная</h2>
+        <div class="fv-top-actions">
+          <button id="fvBtnCheck" class="btn-glass btn-xs">↻ Проверить</button>
+          <button id="fvBtnFullTab" class="btn-glass btn-xs" title="Открыть во всю вкладку браузера">↗ Вкладка</button>
+          <button id="btnCollapse" class="icon-btn btn-xs-icon" title="Свернуть в компактный вид" aria-label="Свернуть">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+    <div id="popErrorBanner" class="error-banner" hidden>
+      <span id="popErrorText"></span>
+      <button type="button" id="popBtnReloadExt" class="btn-glass btn-xs" hidden>↻ Перезагрузить</button>
+      <button type="button" id="popErrorClose" class="error-close" title="Скрыть">×</button>
+    </div>
+
+      <div class="fv-content">
+        <div id="fvErrorBanner" class="error-banner" hidden>
+          <span id="fvErrorText"></span>
+          <button type="button" id="fvBtnReloadExt" class="btn-glass btn-xs" hidden>↻ Перезагрузить</button>
+          <button type="button" id="fvErrorClose" class="error-close" title="Скрыть">×</button>
+        </div>
+        <!-- Главная -->
+        <div class="fv-pane active" id="fv-pane-home">
+          <div class="fv-hero glass-strong">
+            <div class="fv-hero-left">
+              <div class="ring-box-sm">
+                <svg class="ring-svg" viewBox="0 0 120 120">
+                  <circle class="ring-track" cx="60" cy="60" r="50" />
+                  <circle class="ring-progress" id="fvRingProgress" cx="60" cy="60" r="50" />
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-num" id="fvRingCount">1</span>
+                  <span class="ring-sub">из 3</span>
+                </div>
+              </div>
+              <div>
+                <h3 id="fvHeroTitle">LAZEYKA отключена</h3>
+                <p class="muted" id="fvHeroDesc">Готово к запуску туннеля</p>
+                <div class="fv-chips">
+                  <span class="badge" id="fvChipUptime">⏱ 00:00</span>
+                  <span class="badge badge-accent" id="fvChipMode">🌐 Обход РФ</span>
+                  <span class="badge" id="fvChipIp" hidden>IP: —</span>
+                </div>
+              </div>
+            </div>
+            <button id="fvBtnPower" class="btn-accent">Включить</button>
+          </div>
+
+          <div class="fv-modules">
+            <div class="glass fv-mod-card">
+              <div class="section-row">
+                <span class="section-label">🛡️ Proxy Core</span>
+                <span class="badge" id="fvModProxy">Выкл</span>
+              </div>
+              <strong id="fvModProxySub">Отключено</strong>
+            </div>
+            <div class="glass fv-mod-card">
+              <div class="section-row">
+                <span class="section-label">🧭 Режим</span>
+                <span class="badge badge-ok">Активен</span>
+              </div>
+              <strong id="fvModRoute">Обход РФ</strong>
+            </div>
+            <div class="glass fv-mod-card">
+              <div class="section-row">
+                <span class="section-label">🌍 Узел</span>
+                <button class="link-btn" id="fvJumpServers">Сменить</button>
+              </div>
+              <strong id="fvModNode">—</strong>
+            </div>
+          </div>
+
+          <div class="glass fv-sites-box">
+            <div class="section-row">
+              <span class="section-label">Что открывается</span>
+              <span class="muted" id="fvLastCheck">Нажмите «Проверить»</span>
+            </div>
+            <div class="fv-sites-grid" id="fvSitesGrid"></div>
+          </div>
+        </div>
+
+        <!-- Серверы -->
+        <div class="fv-pane" id="fv-pane-servers">
+          <div class="exp-row">
+            <input type="text" id="popServerSearch" class="input-glass" placeholder="Поиск по серверам..." />
+            <button id="popBtnPing" class="btn-glass btn-xs-pad" title="Измерить задержку">⚡ Пинг</button>
+            <button id="popBtnResetServers" class="btn-danger btn-xs-pad" title="Удалить лишние серверы">Сброс</button>
+          </div>
+          <div class="exp-row">
+            <input type="text" id="popUriInput" class="input-glass" placeholder="Вставьте vless://, hy2://, socks5://, http://..." />
+            <button id="popBtnAddUri" class="btn-accent btn-xs-pad">+ Добавить</button>
+          </div>
+          <div class="exp-list" id="popServersList"></div>
+        </div>
+
+        <!-- Подписки -->
+        <div class="fv-pane" id="fv-pane-subs">
+          <div class="glass fv-card-pad">
+            <strong>Импорт подписки или конфига</strong>
+            <p class="muted">Вставьте ссылку (`https://...`), Base64 или загрузите файл (`.conf`, `.json`, `.yaml`, `.txt`).</p>
+            <div class="exp-row">
+              <input type="text" id="popSubInput" class="input-glass" placeholder="https://... или ссылка подписки" />
+              <button id="popBtnImportSub" class="btn-accent btn-xs-pad">Загрузить</button>
+            </div>
+            <div id="popDropZone" class="drop-zone">
+              📁 Перетащите файл сюда (`.conf`, `.json`, `.yaml`, `.txt`) или
+              <button type="button" id="popBtnSubFile" class="link-btn">выберите на вкладке →</button>
+            </div>
+            <div id="popSubFeedback" class="muted" hidden></div>
+          </div>
+          <div class="exp-list" id="popSubList"></div>
+        </div>
+
+        <!-- Правила -->
+        <div class="fv-pane" id="fv-pane-rules">
+          <div class="mode-pills" role="tablist">
+            <button class="mode-pill fv-mode-pill" data-mode="bypass_ru">Обход РФ</button>
+            <button class="mode-pill fv-mode-pill" data-mode="selective">Только список</button>
+            <button class="mode-pill fv-mode-pill" data-mode="global">Весь трафик</button>
+          </div>
+          <div class="fv-rules-grid">
+            <div class="glass fv-card-pad">
+              <span class="section-label">Сайты мимо VPN (Direct)</span>
+              <div class="exp-row">
+                <input type="text" id="popBypassInput" class="input-glass" placeholder="kinopoisk.ru" />
+                <button id="popBtnAddBypass" class="btn-glass btn-xs-pad">+</button>
+              </div>
+              <div class="chips-wrap" id="popBypassChips"></div>
+            </div>
+            <div class="glass fv-card-pad">
+              <span class="section-label">Сайты через VPN (Proxy)</span>
+              <div class="exp-row">
+                <input type="text" id="popProxyInput" class="input-glass" placeholder="youtube.com" />
+                <button id="popBtnAddProxy" class="btn-glass btn-xs-pad">+</button>
+              </div>
+              <div class="chips-wrap" id="popProxyChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Настройки -->
+        <div class="fv-pane" id="fv-pane-settings">
+          <div class="exp-setting">
+            <div>
+              <strong>Локальное VPN-ядро</strong>
+              <div class="muted" id="popBridgeStatus">Проверка моста xray / sing-box...</div>
+            </div>
+            <span class="badge" id="popBridgeBadge">...</span>
+          </div>
+          <div class="exp-setting">
+            <div>
+              <strong>Kill-Switch (блокировать без прокси)</strong>
+              <div class="muted">Не пускать трафик напрямую при сбое туннеля</div>
+            </div>
+            <button class="switch" id="popSwKillSwitch" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="exp-setting">
+            <div>
+              <strong>Защита от утечки WebRTC</strong>
+              <div class="muted">Скрывать реальный локальный IP в браузере</div>
+            </div>
+            <button class="switch" id="popSwWebrtc" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="exp-setting">
+            <div>
+              <strong>DNS профиль (DoH)</strong>
+              <div class="muted">Рекомендуемый DNS-резолвер</div>
+            </div>
+            <select id="popDnsSelect" class="input-glass exp-select">
+              <option value="cloudflare">Cloudflare 1.1.1.1</option>
+              <option value="adguard">AdGuard DNS</option>
+              <option value="google">Google 8.8.8.8</option>
+              <option value="quad9">Quad9</option>
+              <option value="system">Системный</option>
+            </select>
+          </div>
+          <div class="exp-setting">
+            <div>
+              <strong>Цвет акцента</strong>
+              <div class="muted">Подсветка интерфейса</div>
+            </div>
+            <div class="accent-dots">
+              <button class="accent-dot" data-accent="emerald" style="background: #34d399" title="Emerald"></button>
+              <button class="accent-dot" data-accent="cyan" style="background: #38bdf8" title="Cyan"></button>
+              <button class="accent-dot" data-accent="violet" style="background: #a78bfa" title="Violet"></button>
+              <button class="accent-dot" data-accent="amber" style="background: #fbbf24" title="Amber"></button>
+              <button class="accent-dot" data-accent="rose" style="background: #fb7185" title="Rose"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Логи -->
+        <div class="fv-pane" id="fv-pane-logs">
+          <div class="section-row">
+            <span class="section-label">События расширения</span>
+            <button id="popBtnClearLogs" class="btn-danger btn-xs">Очистить</button>
+          </div>
+          <div class="exp-logs" id="popLogsList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
