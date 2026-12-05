@@ -1,0 +1,346 @@
+/* styles/liquid-glass.css — Прозрачный Liquid Glass v2.2 с видимым живым размытием */
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #34d399;
+}
+
+@property --accent-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #059669;
+}
+
+@property --accent-orb-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #38bdf8;
+}
+
+@property --accent-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #041710;
+}
+
+:root {
+  --bg-base: transparent;
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-bg-strong: rgba(255, 255, 255, 0.075);
+  --glass-bg-hover: rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-bright: rgba(255, 255, 255, 0.32);
+  --glass-highlight:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.07);
+  --glass-blur: 18px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+
+  --mx: 50%;
+  --my: 30%;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8a99ad;
+
+  --accent: #34d399;
+  --accent-2: #059669;
+  --accent-orb-2: #38bdf8;
+  --accent-soft: color-mix(in oklab, var(--accent) 18%, transparent);
+  --accent-glow: color-mix(in oklab, var(--accent) 44%, transparent);
+  --accent-text: #041710;
+
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --info: #60a5fa;
+
+  --spring: linear(0, 0.45 15%, 1.06 38%, 0.98 62%, 1);
+  --theme-ease: 520ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  transition:
+    --accent var(--theme-ease),
+    --accent-2 var(--theme-ease),
+    --accent-orb-2 var(--theme-ease),
+    --accent-text var(--theme-ease);
+
+  color-scheme: dark;
+}
+
+[data-accent="cyan"] {
+  --accent: #38bdf8;
+  --accent-2: #0284c7;
+  --accent-orb-2: #818cf8;
+  --accent-text: #041520;
+}
+
+[data-accent="violet"] {
+  --accent: #a78bfa;
+  --accent-2: #7c3aed;
+  --accent-orb-2: #f472b6;
+  --accent-text: #120824;
+}
+
+[data-accent="amber"] {
+  --accent: #fbbf24;
+  --accent-2: #d97706;
+  --accent-orb-2: #fb7185;
+  --accent-text: #1c1202;
+}
+
+[data-accent="rose"] {
+  --accent: #fb7185;
+  --accent-2: #e11d48;
+  --accent-orb-2: #a78bfa;
+  --accent-text: #22060c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Прозрачный задний фон со свечением темы у курсора позади всего */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(
+    120px circle at var(--mx) var(--my),
+    color-mix(in oklab, var(--accent) 32%, transparent) 0%,
+    transparent 72%
+  );
+  transition: background var(--theme-ease);
+}
+
+.ambient-bg::before,
+.ambient-bg::after {
+  display: none;
+}
+
+/* Чистые матовые карточки без Liquid Glass */
+.glass,
+.glass-strong {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    border-color var(--theme-ease),
+    box-shadow var(--theme-ease),
+    background-color var(--theme-ease);
+}
+
+.glass {
+  background: #10141c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+}
+
+.glass-strong {
+  background: #141922;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* Кнопки и плавные переходы цветов темы */
+button, .btn {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--spring),
+    background-color var(--theme-ease),
+    color var(--theme-ease),
+    border-color var(--theme-ease),
+    box-shadow var(--theme-ease);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:where(button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.btn-glass:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+  border-color: var(--glass-border-bright);
+}
+
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg in oklab, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  font-weight: 600;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    0 8px 26px -4px var(--accent-glow);
+}
+
+.btn-accent:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    0 12px 30px -4px var(--accent-glow);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  color: #fca5a5;
+  font-weight: 500;
+}
+
+.btn-danger:hover {
+  background: rgba(248, 113, 113, 0.22);
+}
+
+/* Переключатель (Switch) */
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--glass-border);
+  flex-shrink: 0;
+  transition: background-color var(--theme-ease), border-color var(--theme-ease);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 220ms var(--spring), background-color var(--theme-ease);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch[aria-checked="true"]::after {
+  transform: translateX(20px);
+  background: var(--accent-text);
+}
+
+/* Поля ввода */
+.input-glass {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.input-glass:focus {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.09);
+  outline: none;
+}
+
+.input-glass::placeholder {
+  color: var(--text-muted);
+}
+
+/* Бейджи */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+  transition: background-color var(--theme-ease), border-color var(--theme-ease), color var(--theme-ease);
+}
+
+.badge-accent {
+  background: var(--accent-soft);
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  color: var(--accent);
+}
+
+.badge-ok {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+.badge-err {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+
+/* Тонкий скроллбар */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
